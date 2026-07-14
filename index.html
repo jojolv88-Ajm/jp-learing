@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>日本語学習ナビ (日文學習工具)</title>
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --secondary-color: #f5a623;
+            --bg-color: #f7f9fa;
+            --card-bg: #ffffff;
+            --text-color: #333333;
+        }
+
+        body {
+            font-family: 'Helvetica Neue', Arial, 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', Meiryo, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            color: var(--primary-color);
+            margin-bottom: 5px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 600px;
+        }
+
+        /* 區塊共同樣式 */
+        .section-card {
+            background: var(--card-bg);
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            padding: 25px;
+            margin-bottom: 25px;
+            transition: all 0.3s ease;
+        }
+
+        h2 {
+            border-left: 5px solid var(--primary-color);
+            padding-left: 10px;
+            margin-top: 0;
+            font-size: 1.3rem;
+        }
+
+        /* 單字卡樣式 */
+        .vocab-box {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .vocab-word {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .vocab-reading {
+            font-size: 1.2rem;
+            color: #7f8c8d;
+            margin-bottom: 15px;
+        }
+
+        .vocab-meaning {
+            font-size: 1.1rem;
+            background: #edf2f7;
+            padding: 10px;
+            border-radius: 6px;
+            display: inline-block;
+        }
+
+        /* 新聞區塊樣式 */
+        .news-box {
+            padding: 10px 0;
+        }
+
+        .news-title {
+            font-size: 1.25rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        .news-date {
+            font-size: 0.85rem;
+            color: #95a5a6;
+            margin-bottom: 15px;
+        }
+
+        .news-content {
+            font-size: 1.05rem;
+            text-align: justify;
+            white-space: pre-line;
+        }
+
+        /* 按鈕樣式 */
+        .btn-container {
+            display: flex;
+            justify-content: flex-end;
+            margin-top: 15px;
+        }
+
+        .next-btn {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            font-size: 1rem;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: background 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .next-btn:hover {
+            background-color: #357abd;
+        }
+
+        .next-btn:active {
+            transform: scale(0.98);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>日本語学習ナビ</h1>
+        <p>每日微學習：單字與輕新聞</p>
+    </header>
+
+    <div class="container">
+        
+        <!-- 單字學習區塊 -->
+        <div class="section-card">
+            <h2>今日単語 (今日單字)</h2>
+            <div class="vocab-box">
+                <div class="vocab-word" id="vocab-word">---</div>
+                <div class="vocab-reading" id="vocab-reading">---</div>
+                <div class="vocab-meaning" id="vocab-meaning">---</div>
+            </div>
+            <div class="btn-container">
+                <button class="next-btn" onclick="nextVocab()">Next 單字 ➔</button>
+            </div>
+        </div>
+
+        <!-- 每日新聞區塊 -->
+        <div class="section-card">
+            <h2>本日のニュース (每日簡意新聞)</h2>
+            <div class="news-box">
+                <div class="news-title" id="news-title">---</div>
+                <div class="news-date" id="news-date">---</div>
+                <p class="news-content" id="news-content">---</p>
+            </div>
+            <div class="btn-container">
+                <button class="next-btn" onclick="nextNews()">Next 新聞 ➔</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // 1. 擴充單字資料庫 (可自行增加)
+        const vocabularyList = [
+            { word: "木漏れ日", reading: "こもれび (komorebi)", meaning: "從樹葉縫隙漏下來的陽光" },
+            { word: "一生懸命", reading: "いっしょうけんめい (isshoukenmei)", meaning: "拼命地、竭盡全力地" },
+            { word: "猫舌", reading: "ねこじた (nekojita)", meaning: "怕燙的人 (貓舌頭)" },
+            { word: "風物詩", reading: "ふうぶつし (fuubutsushi)", meaning: "最具季節代表性的景物或事物" },
+            { word: "相槌を打つ", reading: "あいづちをうつ (aiduchi wo utsu)", meaning: "隨聲附和、點頭稱是" }
+        ];
+
+        // 2. 擴充新聞資料庫 (可自行增加)
+        const newsList = [
+            {
+                title: "日本の桜、例年より早く開花か",
+                date: "2026年3月15日",
+                content: "気象庁の発表によると、今年の桜の開花は例年よりも５日ほど早くなる見込みです。暖かい日が続いていることが原因です。東京の上野公園では、すでに準備が始まっています。"
+            },
+            {
+                title: "新しい「AI翻訳メガネ」が開発される",
+                date: "2026年5月20日",
+                content: "東京のIT企業が、話した言葉がリアルタイムで字幕として見える「AI翻訳メガネ」を開発しました。これを使えば、外国語が分からなくても簡単に買い物を楽しむことができます。"
+            },
+            {
+                title: "富士山の登山ルールが新しくなります",
+                date: "2026年6月01日",
+                content: "環境を守るため、今年の夏から富士山の登山制限が厳しくなります。１日あたりの登山者数を制限し、通行料を集めることで、安全で綺麗な山を維持することを目指します。"
+            }
+        ];
+
+        // 索引追蹤
+        let currentVocabIndex = 0;
+        let currentNewsIndex = 0;
+
+        // 更新單字畫面
+        function updateVocab() {
+            const vocab = vocabularyList[currentVocabIndex];
+            document.getElementById('vocab-word').innerText = vocab.word;
+            document.getElementById('vocab-reading').innerText = vocab.reading;
+            document.getElementById('vocab-meaning').innerText = vocab.meaning;
+        }
+
+        // 更新新聞畫面
+        function updateNews() {
+            const news = newsList[currentNewsIndex];
+            document.getElementById('news-title').innerText = news.title;
+            document.getElementById('news-date').innerText = news.date;
+            document.getElementById('news-content').innerText = news.content;
+        }
+
+        // 切換下一個單字
+        function nextVocab() {
+            currentVocabIndex = (currentVocabIndex + 1) % vocabularyList.length;
+            updateVocab();
+        }
+
+        // 切換下下一篇新聞
+        function nextNews() {
+            currentNewsIndex = (currentNewsIndex + 1) % newsList.length;
+            updateNews();
+        }
+
+        // 網頁載入時初始化資料
+        window.onload = function() {
+            updateVocab();
+            updateNews();
+        };
+    </script>
+</body>
+</html>
